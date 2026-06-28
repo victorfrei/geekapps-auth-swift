@@ -8,12 +8,25 @@ public struct GeekAppsAuthConfig {
     public let clientId: String
     public let redirectUri: URL
     public let scopes: [String]
+    public let prompt: PromptMode?
 
-    public init(issuer: URL, clientId: String, redirectUri: URL, scopes: [String] = ["openid", "profile", "email"]) {
+    public enum PromptMode: String {
+        case login = "login"
+        case selectAccount = "select_account"
+    }
+
+    public init(
+        issuer: URL,
+        clientId: String,
+        redirectUri: URL,
+        scopes: [String] = ["openid", "profile", "email"],
+        prompt: PromptMode? = nil
+    ) {
         self.issuer = issuer
         self.clientId = clientId
         self.redirectUri = redirectUri
         self.scopes = scopes
+        self.prompt = prompt
     }
 }
 
@@ -135,14 +148,9 @@ public final class GeekAppsAuthClient: NSObject, ObservableObject {
     // ── Authorization Code + PKCE (mobile) ────────────────────────────────────
 
     #if canImport(AuthenticationServices)
-    public enum PromptMode: String {
-        case login = "login"
-        case selectAccount = "select_account"
-    }
-
     public func signInWithBrowser(
         presentingWindow: ASPresentationAnchor,
-        prompt: PromptMode? = nil
+        prompt: GeekAppsAuthConfig.PromptMode? = nil
     ) async throws -> TokenResponse {
         isLoading = true
         error = nil
@@ -162,8 +170,9 @@ public final class GeekAppsAuthClient: NSObject, ObservableObject {
             URLQueryItem(name: "code_challenge", value: codeChallenge),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
         ]
-        if let prompt {
-            queryItems.append(URLQueryItem(name: "prompt", value: prompt.rawValue))
+        let resolvedPrompt = prompt ?? config.prompt
+        if let resolvedPrompt {
+            queryItems.append(URLQueryItem(name: "prompt", value: resolvedPrompt.rawValue))
         }
         components.queryItems = queryItems
 

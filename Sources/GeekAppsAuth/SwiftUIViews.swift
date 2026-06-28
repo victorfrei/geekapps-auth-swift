@@ -11,9 +11,9 @@ import AuthenticationServices
 public struct GeekAppsSignInButton: View {
     @EnvironmentObject private var authClient: GeekAppsAuthClient
     let label: String
-    let prompt: GeekAppsAuthClient.PromptMode?
+    let prompt: GeekAppsAuthConfig.PromptMode?
 
-    public init(label: String = "Entrar", prompt: GeekAppsAuthClient.PromptMode? = nil) {
+    public init(label: String = "Entrar", prompt: GeekAppsAuthConfig.PromptMode? = nil) {
         self.label = label
         self.prompt = prompt
     }
