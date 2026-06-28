@@ -135,8 +135,14 @@ public final class GeekAppsAuthClient: NSObject, ObservableObject {
     // ── Authorization Code + PKCE (mobile) ────────────────────────────────────
 
     #if canImport(AuthenticationServices)
+    public enum PromptMode: String {
+        case login = "login"
+        case selectAccount = "select_account"
+    }
+
     public func signInWithBrowser(
-        presentingWindow: ASPresentationAnchor
+        presentingWindow: ASPresentationAnchor,
+        prompt: PromptMode? = nil
     ) async throws -> TokenResponse {
         isLoading = true
         error = nil
@@ -147,7 +153,7 @@ public final class GeekAppsAuthClient: NSObject, ObservableObject {
         let state = generateState()
 
         var components = URLComponents(url: config.issuer.appendingPathComponent("/authorize"), resolvingAgainstBaseURL: true)!
-        components.queryItems = [
+        var queryItems: [URLQueryItem] = [
             URLQueryItem(name: "response_type", value: "code"),
             URLQueryItem(name: "client_id", value: config.clientId),
             URLQueryItem(name: "redirect_uri", value: config.redirectUri.absoluteString),
@@ -156,6 +162,10 @@ public final class GeekAppsAuthClient: NSObject, ObservableObject {
             URLQueryItem(name: "code_challenge", value: codeChallenge),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
         ]
+        if let prompt {
+            queryItems.append(URLQueryItem(name: "prompt", value: prompt.rawValue))
+        }
+        components.queryItems = queryItems
 
         guard let authURL = components.url else {
             throw GeekAppsAuthError.invalidResponse

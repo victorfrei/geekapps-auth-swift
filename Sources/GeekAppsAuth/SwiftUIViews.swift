@@ -11,9 +11,11 @@ import AuthenticationServices
 public struct GeekAppsSignInButton: View {
     @EnvironmentObject private var authClient: GeekAppsAuthClient
     let label: String
+    let prompt: GeekAppsAuthClient.PromptMode?
 
-    public init(label: String = "Entrar") {
+    public init(label: String = "Entrar", prompt: GeekAppsAuthClient.PromptMode? = nil) {
         self.label = label
+        self.prompt = prompt
     }
 
     public var body: some View {
@@ -22,7 +24,7 @@ public struct GeekAppsSignInButton: View {
                 guard let window = UIApplication.shared.connectedScenes
                     .compactMap({ $0 as? UIWindowScene })
                     .first?.windows.first else { return }
-                _ = try? await authClient.signInWithBrowser(presentingWindow: window)
+                _ = try? await authClient.signInWithBrowser(presentingWindow: window, prompt: prompt)
             }
         }) {
             HStack {
